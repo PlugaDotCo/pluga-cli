@@ -1,0 +1,1 @@
+exports.meta = () => ({ name: 'Function' });

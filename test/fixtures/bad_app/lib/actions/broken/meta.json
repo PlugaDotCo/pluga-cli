@@ -1,0 +1,76 @@
+{
+  "name": "Quebrada",
+  "action_fields": {
+    "type": "local",
+    "fields": [
+      {
+        "key": "kind",
+        "name": {
+          "pt_BR": "Tipo",
+          "en": "Kind"
+        },
+        "field_type": "dropdown"
+      },
+      {
+        "key": "title",
+        "name": "Título",
+        "field_type": "custom",
+        "require": true
+      },
+      {
+        "key": "price",
+        "name": {
+          "pt_BR": "Preço",
+          "en": "Price"
+        },
+        "field_type": "custom",
+        "data_type": "custom_decimal"
+      },
+      {
+        "key": "price",
+        "name": {
+          "pt_BR": "Preço de novo",
+          "en": "Price again"
+        },
+        "field_type": "custom"
+      },
+      {
+        "key": "owner",
+        "name": {
+          "pt_BR": "Dono",
+          "en": "Owner"
+        },
+        "field_type": "custom",
+        "list": {
+          "type": "local",
+          "data": []
+        },
+        "depends_on": [
+          "account"
+        ],
+        "rules": {
+          "required": {
+            "==": [
+              {
+                "var": "mode"
+              },
+              "strict"
+            ]
+          }
+        }
+      },
+      {
+        "key": "tag",
+        "name": {
+          "pt_BR": "Etiqueta",
+          "en": "Tag"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "remote",
+          "helper_method": "list_tags"
+        }
+      }
+    ]
+  }
+}

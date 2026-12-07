@@ -1,0 +1,5 @@
+{
+  "name": { "pt_BR": "", "en": "Empty" },
+  "idempotent": [{ "type": "body", "field": "" }],
+  "trigger_fields": { "fields": [] }
+}

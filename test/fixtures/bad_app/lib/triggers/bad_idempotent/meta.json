@@ -1,0 +1,1 @@
+{ "name": "Idempotent errado", "trigger_type": "hook", "idempotent": "id", "trigger_fields": { "fields": [] } }

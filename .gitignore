@@ -1,1 +1,4 @@
 node_modules
+
+# Packages the test fixtures load, on purpose
+!test/fixtures/*/node_modules/

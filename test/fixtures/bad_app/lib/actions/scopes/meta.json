@@ -1,0 +1,106 @@
+{
+  "name": "Escopos",
+  "action_fields": {
+    "fields": [
+      {
+        "key": "account",
+        "name": {
+          "pt_BR": "Conta",
+          "en": "Account"
+        },
+        "field_type": "custom",
+        "depends_on": [
+          "stage"
+        ]
+      },
+      {
+        "key": "items",
+        "name": {
+          "pt_BR": "Itens",
+          "en": "Items"
+        },
+        "field_type": "scoped_array",
+        "sub_fields": [
+          {
+            "key": "quantity",
+            "name": {
+              "pt_BR": "Qtd",
+              "en": "Qty"
+            },
+            "field_type": "custom_integer"
+          }
+        ]
+      },
+      {
+        "key": "rows",
+        "name": {
+          "pt_BR": "Linhas",
+          "en": "Rows"
+        },
+        "field_type": "flat_list_fields",
+        "sub_field": {
+          "key": "row",
+          "name": {
+            "pt_BR": "Linha",
+            "en": "Row"
+          },
+          "field_type": "composed_fields",
+          "fields": [
+            {
+              "key": "qty",
+              "name": {
+                "pt_BR": "Qtd",
+                "en": "Qtd"
+              },
+              "field_type": "custom_integer"
+            },
+            {
+              "key": "price",
+              "name": {
+                "pt_BR": "Preço",
+                "en": "Preço"
+              },
+              "field_type": "custom_decimal"
+            },
+            {
+              "name": {
+                "pt_BR": "Sem key",
+                "en": "Sem key"
+              },
+              "field_type": "custom"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "configuration_fields": [
+    {
+      "key": "stage",
+      "name": {
+        "pt_BR": "Etapa",
+        "en": "Stage"
+      },
+      "field_type": "dropdown",
+      "list": {
+        "type": "local",
+        "data": [
+          {
+            "label": "a",
+            "value": "a"
+          }
+        ]
+      },
+      "depends_on": [
+        "account"
+      ],
+      "rules": {
+        "visible": {
+          "!!": {
+            "var": "account"
+          }
+        }
+      }
+    }
+  ]
+}

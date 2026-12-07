@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pluga.co/schemas/integrations/attributes.schema.json",
+  "title": "Pluga integration meta: attributes",
+  "description": "Validates the data an integration says it returns: `trigger_fields.fields` (what a trigger delivers) and `attributes.fields` (what an action returns), which the next steps of an automation can map. The root is the whole meta object (what `require(<dir>).meta` or `meta.json` returns); keys this schema does not cover are ignored.",
+  "type": "object",
+  "properties": {
+    "trigger_fields": {
+      "$ref": "#/$defs/attributeSet"
+    },
+    "attributes": {
+      "$ref": "#/$defs/attributeSet"
+    }
+  },
+  "$defs": {
+    "i18nText": {
+      "description": "Text shown to the user: a plain string or one entry per locale.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pt_BR": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pt_BR"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "looseText": {
+      "description": "Text nothing reads today (attribute `description`, deprecated): a plain string, or locales that may be missing or empty. Unknown locales are still caught.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pt_BR": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "attributeSet": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "`remote` means more attributes are loaded at runtime (custom fields of the user's account).",
+          "enum": [
+            "local",
+            "remote"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribute"
+          }
+        }
+      },
+      "required": [
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "attributeKey": {
+      "description": "Path of the value in the returned payload; dots walk into nested objects. No spaces, no empty segments, and no numeric segments (`items.0.name`): the API does not index arrays in dot paths.",
+      "type": "string",
+      "pattern": "^(?!(?:.*\\.)?\\d+(?:\\.|$))[^.\\s]+(?:\\.[^.\\s]+)*$"
+    },
+    "attributeType": {
+      "description": "Type of the returned value. pluga-manage uses it to pick filter operators and icons; `array_object` is the only type the API acts on (lists that can be looped or mapped with `scoped_array`).",
+      "enum": [
+        "string",
+        "text",
+        "integer",
+        "number",
+        "decimal",
+        "currency",
+        "boolean",
+        "datetime",
+        "date",
+        "time",
+        "object",
+        "array",
+        "array_object"
+      ]
+    },
+    "attribute": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/attributeKey"
+        },
+        "name": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Required: attributes without a name are dropped by the API. To hide one, set `visible: false`."
+        },
+        "description": {
+          "$ref": "#/$defs/looseText",
+          "deprecated": true,
+          "description": "Not read: neither pluga-manage nor pluga-api shows it."
+        },
+        "field_type": {
+          "$ref": "#/$defs/attributeType"
+        },
+        "visible": {
+          "description": "`false` hides the attribute from the mapping list.",
+          "type": "boolean"
+        },
+        "force_visible": {
+          "type": "boolean"
+        },
+        "source": {
+          "description": "Legacy: Ruby-style path (e.g. `source[:customer][:id]`) read instead of `key`.",
+          "type": "string"
+        },
+        "force_source": {
+          "type": "boolean"
+        },
+        "sub_attributes": {
+          "description": "Attributes of each item of an `array_object`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/attribute"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "field_type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "field_type": {
+                  "const": "array_object"
+                }
+              },
+              "required": [
+                "field_type"
+              ]
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "sub_attributes"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "force_source"
+            ]
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

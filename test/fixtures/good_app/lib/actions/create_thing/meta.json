@@ -1,0 +1,70 @@
+﻿{
+  "name": {
+    "pt_BR": "Criar coisa",
+    "en": "Create thing"
+  },
+  "configuration_fields": [
+    {
+      "key": "list_id",
+      "name": {
+        "pt_BR": "Lista",
+        "en": "List"
+      },
+      "field_type": "dropdown",
+      "list": {
+        "type": "remote",
+        "helper_method": "list_things"
+      }
+    },
+    {
+      "key": "item_id",
+      "name": {
+        "pt_BR": "Item",
+        "en": "Item"
+      },
+      "field_type": "dropdown",
+      "list": {
+        "type": "remote",
+        "helper_method": "list_things"
+      },
+      "depends_on": [
+        "list_id"
+      ]
+    }
+  ],
+  "action_fields": {
+    "type": "local",
+    "fields": [
+      {
+        "key": "amount",
+        "name": {
+          "pt_BR": "Valor",
+          "en": "Amount"
+        },
+        "description": {
+          "pt_BR": "Valor da coisa",
+          "en": "Amount of the thing"
+        },
+        "field_type": "custom_decimal",
+        "data_type": "decimal",
+        "rules": {
+          "visible": {
+            "!!": {
+              "var": "list_id"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "attributes": {
+    "type": "local",
+    "fields": [
+      {
+        "key": "id",
+        "name": "ID",
+        "field_type": "string"
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pluga.co/schemas/integrations/meta.schema.json",
+  "title": "Pluga integration meta: action and trigger root",
+  "description": "What the deploy (pluga-lambda-cli `mount-action-scripts.js` and `mount-trigger-scripts.js`) reads at the root of an action or trigger meta. Validate an action against `#/$defs/action` and a trigger against `#/$defs/trigger`. Fields and attributes are covered by `action-fields.schema.json` and `attributes.schema.json`; other root keys are stored as they are and not checked here.",
+  "$defs": {
+    "name": {
+      "description": "Name shown in pluga-manage. The deploy stores `name.pt_BR` (or the string) as the record name, only when it is created.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pt_BR": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pt_BR",
+            "en"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "action_fields": {
+          "description": "Required: the deploy reads `action_fields.fields` of every action.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "action_fields"
+      ]
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "trigger_fields": {
+          "description": "Required: on a redeploy the deploy reads `trigger_fields.fields` of every trigger.",
+          "type": "object"
+        },
+        "trigger_type": {
+          "description": "How events arrive. Defaults to `polling`; the deploy sets `rest_hook` when the trigger exports `subscribe` and `unsubscribe`. `scheduled` is used by pluga_scheduler.",
+          "enum": [
+            "polling",
+            "extra_polling",
+            "webhook",
+            "custom_webhook",
+            "rest_hook",
+            "scheduled"
+          ]
+        },
+        "idempotent": {
+          "description": "Fields that identify an event, to skip repeated ones. A string is a field of the body (`{type: \"body\", field}`).",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "field": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "type",
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "trigger_fields"
+      ]
+    }
+  }
+}
