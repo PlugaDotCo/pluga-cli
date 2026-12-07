@@ -1,0 +1,19 @@
+{
+  "app_id": "good_app",
+  "name": "Good App",
+  "color": "#112233",
+  "description": { "pt_BR": "Um app de exemplo", "en": "A sample app" },
+  "website": "https://example.com",
+  "signup_url": "https://example.com/signup",
+  "api_base_uri": {
+    "production": { "uri": "https://{subdomain}.example.com/v1", "label": "Produção", "default": true }
+  },
+  "authentication": {
+    "type": "pass_through_header",
+    "ping": true,
+    "fields": [
+      { "name": "subdomain", "label": { "pt_BR": "Subdomínio", "en": "Subdomain" }, "type": "text" },
+      { "name": "api_key", "label": "API Key", "type": "password", "mapping": "Authorization" }
+    ]
+  }
+}

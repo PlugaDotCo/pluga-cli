@@ -1,0 +1,900 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pluga.co/schemas/integrations/action-fields.schema.json",
+  "title": "Pluga integration meta: action and configuration fields",
+  "description": "Validates the input fields an integration declares in its meta: `action_fields.fields` (action inputs) and `configuration_fields` (setup dropdowns, on actions and triggers). The root is the whole meta object (what `require(<dir>).meta` or `meta.json` returns); keys this schema does not cover are ignored.",
+  "type": "object",
+  "properties": {
+    "action_fields": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "`remote` means the action also loads fields at runtime (see `action_remote_fields`).",
+          "enum": [
+            "local",
+            "remote"
+          ]
+        },
+        "fields": {
+          "$ref": "#/$defs/fieldList"
+        }
+      },
+      "required": [
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "configuration_fields": {
+      "description": "Fields set once per automation step. Their values go to helper methods and remote fields, and reach the integration as stored, without conversion by `data_type`. Not every field type and property works here: `pluga validate` checks which.",
+      "$ref": "#/$defs/fieldList"
+    }
+  },
+  "$defs": {
+    "i18nText": {
+      "description": "Text shown in the form. pluga-manage reads it as `text[lang]`, so a plain string shows up empty: give both locales.",
+      "type": "object",
+      "properties": {
+        "pt_BR": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pt_BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "jsonLogic": {
+      "description": "A JsonLogic expression (https://jsonlogic.com), evaluated against the values of the other fields.",
+      "type": [
+        "object",
+        "boolean"
+      ]
+    },
+    "fieldKey": {
+      "description": "Path where the value is written in the action payload; dots create nested objects. No spaces, no empty segments, and no numeric segments (`items.0.name`): the API does not index arrays in dot paths.",
+      "type": "string",
+      "pattern": "^(?!(?:.*\\.)?\\d+(?:\\.|$))[^.\\s]+(?:\\.[^.\\s]+)*$"
+    },
+    "fieldList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field"
+      }
+    },
+    "listItem": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/looseI18nText"
+        },
+        "value": {
+          "description": "Value written in the payload when the option is chosen. `null` usually means \"no filter / all\".",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "null"
+          ]
+        },
+        "info": {
+          "$ref": "#/$defs/looseI18nText"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "list": {
+      "description": "Options of a dropdown: fixed (`local`) or fetched from a helper method (`remote`).",
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "local",
+            "remote"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/listItem"
+          }
+        },
+        "helper_method": {
+          "description": "Name of a folder under lib/helper_methods.",
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "default_value": {
+          "description": "Option selected when the user has not chosen one.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "default_label": {
+          "$ref": "#/$defs/i18nText"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "local"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "not": {
+              "required": [
+                "helper_method"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "remote"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "helper_method"
+            ],
+            "not": {
+              "required": [
+                "data"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "composedChild": {
+      "description": "One column of each row. For `list`/`list_fields` the UI reads `{name, field_type}` and uses `name` (a plain string) as the column key; for `flat_list_fields` each column is a full field with `key` and translated texts.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/fieldKey"
+        },
+        "name": {
+          "description": "Column name. Its shape depends on the parent field: a plain string (the column key) for `list`/`list_fields`, `{pt_BR, en}` for `flat_list_fields`; see the rules of `field`."
+        },
+        "description": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "field_type": {
+          "enum": [
+            "string",
+            "custom",
+            "dropdown",
+            "custom_decimal",
+            "custom_integer"
+          ]
+        },
+        "data_type": {
+          "$ref": "#/$defs/dataType"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "row_group": {
+          "type": "string"
+        },
+        "list": {
+          "$ref": "#/$defs/list"
+        }
+      },
+      "required": [
+        "name",
+        "field_type"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "field_type": {
+            "const": "dropdown"
+          }
+        },
+        "required": [
+          "field_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "list"
+        ]
+      }
+    },
+    "composedField": {
+      "description": "Template of each row of a `list`, `list_fields` or `flat_list_fields` field.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/fieldKey"
+        },
+        "name": {
+          "$ref": "#/$defs/i18nTitle"
+        },
+        "label": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Text shown instead of `name` as the field title. pluga-manage falls back to `name` when it is empty."
+        },
+        "noun": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "description": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "field_type": {
+          "enum": [
+            "composed",
+            "composed_fields"
+          ]
+        },
+        "data_type": {
+          "const": "array"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/composedChild"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "field_type",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "subField": {
+      "description": "One property of each item of a `scoped_array` field.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/fieldKey"
+        },
+        "name": {
+          "$ref": "#/$defs/i18nTitle"
+        },
+        "description": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "field_type": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "custom",
+            "custom_decimal",
+            "custom_integer"
+          ]
+        },
+        "data_type": {
+          "$ref": "#/$defs/dataType"
+        },
+        "rules": {
+          "$ref": "#/$defs/field/properties/rules"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "field_type"
+      ],
+      "additionalProperties": false
+    },
+    "fieldType": {
+      "description": "How pluga-manage renders the field (`components/AutomationEditor/FieldContainer`). Any other value is rendered as raw text.\n- `string`: Plain text input; cannot map attributes.\n- `custom`: Editor that accepts typed text and mapped attributes.\n- `custom_integer`: Same editor as `custom`; use with `data_type: integer`.\n- `custom_decimal`: Same editor as `custom`; use with `data_type: decimal`.\n- `custom_textarea`: Multi-line `custom` editor.\n- `custom_webhook_textarea`: JSON model, typed or captured from a webhook.\n- `textarea`: Multi-line text validated as JSON, or read-only text with `readonly` + `value`.\n- `dropdown`: Options from `list`.\n- `ai_model`: AI model picker.\n- `code`: Code editor; see `code_language`.\n- `json`: Not rendered; sends `value` (e.g. `attributes_bundle`).\n- `filter`: Condition builder.\n- `list`: Key/value rows described by `sub_field`, numbered A, B, …\n- `list_fields`: Key/value rows described by `sub_field`, numbered 1, 2, …\n- `flat_list_fields`: Rows of full fields described by `sub_field.fields`.\n- `scoped_array`: Maps each item of an `array_object` attribute into `sub_fields`.\n- `loop_list`: Picks an `array_object` attribute to iterate over.\n- `array`: Not rendered by the UI: only valid as a hidden field (`visible: false`).",
+      "enum": [
+        "string",
+        "custom",
+        "custom_integer",
+        "custom_decimal",
+        "custom_textarea",
+        "custom_webhook_textarea",
+        "textarea",
+        "dropdown",
+        "ai_model",
+        "code",
+        "json",
+        "filter",
+        "list",
+        "list_fields",
+        "flat_list_fields",
+        "scoped_array",
+        "loop_list",
+        "array"
+      ]
+    },
+    "dataType": {
+      "description": "How the API converts the mapped value before calling the action (pluga-api pipeline/automation_mapper_adapter.rb, navaska map_formatter.rb). Without `data_type` the value is sent as text.\n- `string`: Rendered text.\n- `integer`: Evaluated as a formula (accepts BR/US number formats), then converted to integer.\n- `decimal`: Evaluated as a formula, then converted to float.\n- `number`: Number in agent/MCP tool schemas; sent as is by the mapper.\n- `boolean`: Selected value cast to boolean.\n- `datetime`: Date with modifiers (`+1d`, `-2h`), formatted with `date_format` or ISO 8601.\n- `array`: List values (`list`, `list_fields`, `flat_list_fields`, `array`).",
+      "enum": [
+        "string",
+        "integer",
+        "decimal",
+        "number",
+        "boolean",
+        "datetime",
+        "array"
+      ]
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/fieldKey"
+        },
+        "field_type": {
+          "$ref": "#/$defs/fieldType"
+        },
+        "data_type": {
+          "$ref": "#/$defs/dataType"
+        },
+        "name": {
+          "$ref": "#/$defs/i18nTitle"
+        },
+        "label": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Text shown instead of `name` as the field title. pluga-manage falls back to `name` when it is empty."
+        },
+        "description": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Optional tooltip next to the field label."
+        },
+        "placeholder": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "visible": {
+          "description": "`false` hides the field from the form (it can still be filled by `force_visible` or rules).",
+          "type": "boolean"
+        },
+        "force_visible": {
+          "type": "boolean"
+        },
+        "advanced": {
+          "description": "Action fields only: shows the field under \"Additional fields\". The configuration form ignores it.",
+          "type": "boolean"
+        },
+        "readonly": {
+          "type": "boolean"
+        },
+        "label_hidden": {
+          "type": "boolean"
+        },
+        "not_include_field_in_request": {
+          "description": "Makes the field optional in the API's required checks. Pluga does not remove it from the payload: the integration code decides what to send.",
+          "type": "boolean"
+        },
+        "max": {
+          "description": "Maximum length of the value.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "date_format": {
+          "description": "strftime pattern the API formats `datetime` values with.",
+          "type": "string",
+          "pattern": "%"
+        },
+        "list": {
+          "$ref": "#/$defs/list"
+        },
+        "dropdown_multiple": {
+          "description": "Lets the user pick several options.",
+          "type": "boolean"
+        },
+        "depends_on": {
+          "description": "Keys of the fields whose values the remote list needs. Fully works between configuration fields: the field stays disabled until they are filled, and is cleared and reloaded when they change. In action fields only remote dropdowns read it, and their options do not reload when a parent action field changes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldKey"
+          },
+          "minItems": 1
+        },
+        "controller": {
+          "description": "Action fields only. Key of the dropdown (in `list.data` options), in the same section (main or \"Additional fields\"), that switches this field between a fixed list and free input.",
+          "type": "string"
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "$ref": "#/$defs/jsonLogic"
+            },
+            "required": {
+              "$ref": "#/$defs/jsonLogic"
+            }
+          },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
+        "default_value": {
+          "description": "Initial value of `code` and `custom_webhook_textarea` fields. For a dropdown's preselected option use `list.default_value`.",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Read-only text (`readonly: true`) or the source sent by a `json` field, such as `attributes_bundle`.",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/i18nText"
+            }
+          ]
+        },
+        "sub_fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/subField"
+          }
+        },
+        "sub_field": {
+          "$ref": "#/$defs/composedField"
+        },
+        "code_language": {
+          "enum": [
+            "python",
+            "javascript"
+          ]
+        },
+        "row_group": {
+          "description": "Fields with the same value share a row (up to 3).",
+          "type": "string"
+        },
+        "create": {
+          "description": "\"Create new\" link in the dropdown footer.",
+          "type": "object",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/i18nText"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "label",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "max_round": {
+          "description": "Legacy: decimal places when rounding `decimal` values (default 2).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "alias": {
+          "description": "Legacy: name of a trigger configuration field in the Lambda input.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "key",
+        "field_type"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "required": [
+            "label"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "dropdown"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "list"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "list"
+                  ]
+                },
+                {
+                  "required": [
+                    "dropdown_multiple"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "scoped_array"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "sub_fields"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "sub_fields"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "enum": [
+                  "list",
+                  "list_fields",
+                  "flat_list_fields"
+                ]
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "sub_field"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "sub_field"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "custom_decimal"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data_type": {
+                "const": "decimal"
+              }
+            },
+            "required": [
+              "data_type"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "custom_integer"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data_type": {
+                "const": "integer"
+              }
+            },
+            "required": [
+              "data_type"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "date_format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data_type": {
+                "const": "datetime"
+              }
+            },
+            "required": [
+              "data_type"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "readonly"
+            ],
+            "properties": {
+              "readonly": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "array"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "visible": {
+                "const": false
+              }
+            },
+            "required": [
+              "visible"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "json"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "code_language"
+            ]
+          },
+          "then": {
+            "properties": {
+              "field_type": {
+                "const": "code"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "create"
+            ]
+          },
+          "then": {
+            "properties": {
+              "field_type": {
+                "const": "dropdown"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "pluga-manage reads these texts of the sub_field without a null check, and uses each column name (a plain string) as its key (KeyValueField).",
+          "if": {
+            "properties": {
+              "field_type": {
+                "enum": [
+                  "list",
+                  "list_fields"
+                ]
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sub_field": {
+                "type": "object",
+                "required": [
+                  "noun",
+                  "name",
+                  "description"
+                ],
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "field_type": {
+                "const": "flat_list_fields"
+              }
+            },
+            "required": [
+              "field_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sub_field": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "key"
+                      ],
+                      "properties": {
+                        "name": {
+                          "$ref": "#/$defs/i18nTitle"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          },
+          "$comment": "Each column is a full field: pluga-manage writes it under `key` and shows `name[lang]` (FlatListField)."
+        }
+      ]
+    },
+    "looseI18nText": {
+      "description": "Text the UI normalises (plain string or one entry per locale): dropdown option labels.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pt_BR": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pt_BR"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "i18nTitle": {
+      "description": "Like `i18nText`, but the Portuguese text cannot be empty.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/i18nText"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "pt_BR": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

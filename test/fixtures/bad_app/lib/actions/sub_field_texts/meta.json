@@ -1,0 +1,108 @@
+{
+  "name": {
+    "pt_BR": "Textos do sub_field",
+    "en": "Sub field texts"
+  },
+  "action_fields": {
+    "fields": [
+      {
+        "key": "items",
+        "name": {
+          "pt_BR": "Itens",
+          "en": "Items"
+        },
+        "field_type": "flat_list_fields",
+        "data_type": "array",
+        "sub_field": {
+          "key": "item",
+          "field_type": "composed",
+          "fields": [
+            {
+              "key": "sku",
+              "name": {
+                "pt_BR": "SKU"
+              },
+              "field_type": "custom"
+            },
+            {
+              "key": "qty",
+              "name": {
+                "pt_BR": "",
+                "en": "Qty"
+              },
+              "field_type": "custom_integer",
+              "data_type": "integer"
+            },
+            {
+              "key": "price",
+              "name": {
+                "pt_BR": "Preço",
+                "en": "Price",
+                "es": "Precio"
+              },
+              "field_type": "custom"
+            }
+          ]
+        }
+      },
+      {
+        "key": "headers",
+        "name": {
+          "pt_BR": "Cabeçalhos",
+          "en": "Headers"
+        },
+        "field_type": "list",
+        "data_type": "array",
+        "sub_field": {
+          "key": "header",
+          "field_type": "composed",
+          "fields": [
+            {
+              "name": "key",
+              "field_type": "string"
+            },
+            {
+              "name": {
+                "pt_BR": "Valor",
+                "en": "Value"
+              },
+              "field_type": "custom"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "attributes": {
+    "fields": [
+      {
+        "key": "id",
+        "name": "ID",
+        "description": {
+          "pt_Br": "Identificador"
+        },
+        "field_type": "string"
+      },
+      {
+        "key": "code",
+        "name": "Code",
+        "description": {},
+        "field_type": "string"
+      },
+      {
+        "key": "lines",
+        "name": "Lines",
+        "description": "Order lines",
+        "field_type": "array_object",
+        "sub_attributes": [
+          {
+            "key": "sku",
+            "name": "SKU",
+            "description": "Line SKU",
+            "field_type": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

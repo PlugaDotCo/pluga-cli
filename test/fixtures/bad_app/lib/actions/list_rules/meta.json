@@ -1,0 +1,240 @@
+{
+  "name": {
+    "pt_BR": "Regras por lista",
+    "en": "Rules per list"
+  },
+  "configuration_fields": [
+    {
+      "key": "account",
+      "name": {
+        "pt_BR": "Conta",
+        "en": "Account"
+      },
+      "field_type": "dropdown",
+      "list": {
+        "type": "local",
+        "data": [
+          {
+            "value": "a",
+            "label": {
+              "pt_BR": "A",
+              "en": "A"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "amount",
+      "name": {
+        "pt_BR": "Valor",
+        "en": "Amount"
+      },
+      "field_type": "custom"
+    },
+    {
+      "key": "notes",
+      "name": {
+        "pt_BR": "Notas",
+        "en": "Notes"
+      },
+      "field_type": "textarea"
+    },
+    {
+      "key": "tags",
+      "name": {
+        "pt_BR": "Tags",
+        "en": "Tags"
+      },
+      "field_type": "dropdown",
+      "list": {
+        "type": "local",
+        "data": [
+          {
+            "value": "a",
+            "label": {
+              "pt_BR": "A",
+              "en": "A"
+            }
+          }
+        ]
+      },
+      "dropdown_multiple": true
+    },
+    {
+      "key": "mode",
+      "name": {
+        "pt_BR": "Modo",
+        "en": "Mode"
+      },
+      "field_type": "dropdown",
+      "list": {
+        "type": "local",
+        "data": [
+          {
+            "value": "a",
+            "label": {
+              "pt_BR": "A",
+              "en": "A"
+            }
+          }
+        ]
+      },
+      "controller": "account"
+    },
+    {
+      "key": "region",
+      "name": {
+        "pt_BR": "Região",
+        "en": "Region"
+      },
+      "field_type": "string",
+      "advanced": true
+    }
+  ],
+  "action_fields": {
+    "fields": [
+      {
+        "key": "account",
+        "name": {
+          "pt_BR": "Conta",
+          "en": "Account"
+        },
+        "field_type": "custom"
+      },
+      {
+        "key": "project",
+        "name": {
+          "pt_BR": "Projeto",
+          "en": "Project"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "local",
+          "data": [
+            {
+              "value": "a",
+              "label": {
+                "pt_BR": "A",
+                "en": "A"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "key": "section",
+        "name": {
+          "pt_BR": "Seção",
+          "en": "Section"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "remote",
+          "helper_method": "list_sections"
+        },
+        "depends_on": [
+          "project",
+          "account"
+        ]
+      },
+      {
+        "key": "note",
+        "name": {
+          "pt_BR": "Nota",
+          "en": "Note"
+        },
+        "field_type": "custom",
+        "depends_on": [
+          "project"
+        ]
+      },
+      {
+        "key": "board",
+        "name": {
+          "pt_BR": "Quadro",
+          "en": "Board"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "local",
+          "data": [
+            {
+              "value": "a",
+              "label": {
+                "pt_BR": "A",
+                "en": "A"
+              }
+            }
+          ]
+        },
+        "depends_on": [
+          "region"
+        ]
+      },
+      {
+        "key": "origin",
+        "name": {
+          "pt_BR": "Origem",
+          "en": "Origin"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "local",
+          "data": [
+            {
+              "value": "a",
+              "label": {
+                "pt_BR": "A",
+                "en": "A"
+              }
+            }
+          ]
+        },
+        "controller": "origin_type"
+      },
+      {
+        "key": "origin_type",
+        "name": {
+          "pt_BR": "Tipo de origem",
+          "en": "Origin type"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "local",
+          "data": [
+            {
+              "value": "a",
+              "label": {
+                "pt_BR": "A",
+                "en": "A"
+              }
+            }
+          ]
+        },
+        "advanced": true
+      },
+      {
+        "key": "stage",
+        "name": {
+          "pt_BR": "Etapa",
+          "en": "Stage"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "type": "local",
+          "data": [
+            {
+              "value": "a",
+              "label": {
+                "pt_BR": "A",
+                "en": "A"
+              }
+            }
+          ]
+        },
+        "controller": "region"
+      }
+    ]
+  }
+}

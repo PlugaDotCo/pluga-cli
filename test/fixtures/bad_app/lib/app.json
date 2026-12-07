@@ -1,0 +1,20 @@
+{
+  "app_id": "bad_app",
+  "name": "Bad App",
+  "color": "112233",
+  "description": "Só em português",
+  "sigup_url": "https://example.com/signup",
+  "api_base_uri": {
+    "production": {
+      "uri": "https://example.com",
+      "label": "Produção"
+    },
+    "Sandbox": {
+      "uri": "https://sandbox.example.com",
+      "label": "Sandbox"
+    }
+  },
+  "authentication": {
+    "type": "oauth_2"
+  }
+}

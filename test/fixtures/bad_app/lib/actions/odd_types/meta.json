@@ -1,0 +1,118 @@
+{
+  "name": "Tipos estranhos",
+  "action_fields": {
+    "fields": [
+      {
+        "key": "a",
+        "name": {
+          "pt_BR": "A",
+          "en": "A"
+        },
+        "field_type": "dropdown",
+        "list": "remote"
+      },
+      {
+        "key": "b",
+        "name": {
+          "pt_BR": "B",
+          "en": "B"
+        },
+        "field_type": "dropdown",
+        "list": null
+      },
+      {
+        "key": "c",
+        "name": {
+          "pt_BR": "C",
+          "en": "C"
+        },
+        "field_type": "dropdown",
+        "list": {
+          "data": []
+        }
+      },
+      {
+        "key": "d",
+        "name": {
+          "pt_BR": "D",
+          "en": "D"
+        },
+        "field_type": "custom_decimal"
+      },
+      {
+        "key": "rows",
+        "name": {
+          "pt_BR": "Linhas",
+          "en": "Rows"
+        },
+        "field_type": "flat_list_fields",
+        "sub_field": {
+          "key": "row",
+          "name": {
+            "pt_BR": "Linha",
+            "en": "Row"
+          },
+          "field_type": "composed_fields",
+          "fields": [
+            {
+              "key": "owner",
+              "name": {
+                "pt_BR": "Dono",
+                "en": "Dono"
+              },
+              "field_type": "dropdown",
+              "list": {
+                "type": "remote",
+                "helper_method": "no_such_helper"
+              }
+            },
+            {
+              "key": "owner",
+              "name": {
+                "pt_BR": "Dono de novo",
+                "en": "Dono de novo"
+              },
+              "field_type": "string"
+            }
+          ]
+        }
+      },
+      {
+        "key": "items",
+        "name": {
+          "pt_BR": "Itens",
+          "en": "Items"
+        },
+        "field_type": "scoped_array",
+        "sub_fields": [
+          {
+            "key": "price",
+            "name": {
+              "pt_BR": "Preço",
+              "en": "Price"
+            },
+            "field_type": "decimal",
+            "rules": {
+              "visible": {
+                "!!": {
+                  "var": "items.price"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "key": "total",
+        "name": {
+          "pt_BR": "Total",
+          "en": "Total"
+        },
+        "field_type": "custom",
+        "depends_on": [
+          "price"
+        ]
+      }
+    ]
+  }
+}

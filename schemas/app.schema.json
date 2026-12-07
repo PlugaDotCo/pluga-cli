@@ -1,0 +1,658 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pluga.co/schemas/integrations/app.schema.json",
+  "title": "Pluga integration: app.json",
+  "description": "Validates `lib/app.json` (or the `meta` exported by `lib/index.js`). The deploy stores the whole object as the app's `raw_configuration`, replacing the previous one; only `name` and `description` are copied to their own columns, and only when the app is created. Properties marked `deprecated` are no longer read by the current pluga-api or pluga-manage (some only by the legacy AngularJS `manage`): they are accepted so a validator can warn instead of failing.",
+  "type": "object",
+  "properties": {
+    "app_id": {
+      "description": "Unique id of the app, in snake_case. `_legacy`/`_old` suffixes mark older versions of the same app.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+    },
+    "name": {
+      "description": "Display name. Copied to the `apps.name` column only when the app is created.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "$ref": "#/$defs/i18nText",
+      "description": "Short description of the tool. Copied to the `apps.description` column only when the app is created."
+    },
+    "color": {
+      "description": "Brand color in hex (`#RRGGBB`), used behind the app icon.",
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "website": {
+      "$ref": "#/$defs/url"
+    },
+    "signup_url": {
+      "$ref": "#/$defs/url"
+    },
+    "api_base_uri": {
+      "description": "Base URL of the tool's API per environment. `production` is used unless the connected account picks another environment (`auth_fields.env`). Placeholders like `{subdomain}` are replaced by the authentication fields of the same name.",
+      "type": "object",
+      "properties": {
+        "production": {
+          "$ref": "#/$defs/environment"
+        }
+      },
+      "required": [
+        "production"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/environment"
+      }
+    },
+    "authentication": {
+      "$ref": "#/$defs/authentication"
+    },
+    "collection": {
+      "description": "Extra tabs of pluga-manage's app picker where the app shows up (every app is already in the default `tools` tab, which is not stored). Managed in the admin (`App::COLLECTIONS` in pluga-api); the deploy replaces the whole configuration, so a value set only in the admin is lost on the next deploy unless it is also here.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "flow_control",
+          "ai",
+          "utilities",
+          "whatsapp"
+        ]
+      }
+    },
+    "original": {
+      "description": "Pluga's own app (e.g. utilities built by Pluga) rather than a third-party tool.",
+      "type": "boolean"
+    },
+    "ai_provider": {
+      "description": "The app is an AI model provider that other steps can use.",
+      "type": "boolean"
+    },
+    "non_billable_events": {
+      "description": "Events of this app do not count towards the account's plan.",
+      "type": "boolean"
+    },
+    "required_action_content": {
+      "description": "Warning shown on automations of this app when the user must act (e.g. reconnect after an API change).",
+      "type": "object",
+      "properties": {
+        "tooltip_content": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "link": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "link_text": {
+          "$ref": "#/$defs/i18nText"
+        }
+      },
+      "required": [
+        "tooltip_content"
+      ],
+      "additionalProperties": false
+    },
+    "categories": {
+      "deprecated": true,
+      "description": "Ignored: categories are managed in the admin and the deploy keeps the stored ones.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "version": {
+      "deprecated": true,
+      "description": "Not read.",
+      "type": "string"
+    },
+    "video": {
+      "deprecated": true,
+      "description": "Not read.",
+      "type": "string"
+    },
+    "light_theme": {
+      "deprecated": true,
+      "description": "Read only by the legacy AngularJS `manage`.",
+      "type": "boolean"
+    },
+    "poolparty_target": {
+      "deprecated": true,
+      "description": "Not read.",
+      "type": "boolean"
+    },
+    "poolparty_source": {
+      "deprecated": true,
+      "description": "Not read.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "app_id",
+    "name",
+    "description",
+    "color",
+    "api_base_uri",
+    "authentication"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "i18nText": {
+      "description": "Text shown to the user, one entry per locale. pluga-manage reads `text[lang]`, so a missing locale shows up empty.",
+      "type": "object",
+      "properties": {
+        "pt_BR": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pt_BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "looseI18nText": {
+      "description": "A plain string or one entry per locale (pluga-manage accepts both here).",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "$ref": "#/$defs/i18nText"
+        }
+      ]
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://\\S+$",
+      "description": "An http(s) URL, without spaces."
+    },
+    "templatedUrl": {
+      "description": "URL that may contain `{field_name}` placeholders, replaced by the authentication fields of the same name.",
+      "type": "string",
+      "pattern": "^(?:https?://|\\{)\\S+$"
+    },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "$ref": "#/$defs/templatedUrl"
+        },
+        "label": {
+          "description": "Shown when the user picks the environment of the account.",
+          "type": "string",
+          "minLength": 1
+        },
+        "default": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "uri",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "authType": {
+      "description": "How the user connects an account. `oauth_2`: consent screen of the tool (`oauth_access_fields`). `authorize_route`: Trello-style token in the redirect fragment (`access_fields`). `basic_auth`, `pass_through_header`, `pass_through_query_string`: the user types credentials (`fields`); the integration code decides where they go in the request. `no_auth`: nothing to connect.",
+      "enum": [
+        "oauth_2",
+        "authorize_route",
+        "basic_auth",
+        "pass_through_header",
+        "pass_through_query_string",
+        "no_auth"
+      ]
+    },
+    "authField": {
+      "description": "A credential the user types (or Pluga fills, when `hidden`). Its `name` is the key in the connected account's fields and the `{name}` placeholder in URLs.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "label": {
+          "$ref": "#/$defs/looseI18nText",
+          "description": "Input label. Without it pluga-manage shows `name`."
+        },
+        "description": {
+          "$ref": "#/$defs/looseI18nText"
+        },
+        "type": {
+          "description": "`hidden` fields are not shown to the user: Pluga fills them with `default` or, in OAuth apps, from the token response or the redirect (e.g. Zoho's `accounts_server`). The others render as a text input.",
+          "enum": [
+            "text",
+            "password",
+            "email",
+            "hidden"
+          ]
+        },
+        "default": {
+          "description": "Value Pluga fills in. Fields with a default are never shown to SDK users.",
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "validations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "enum": [
+                  "min_length",
+                  "max_length"
+                ]
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "mapping": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "type": "string"
+        },
+        "prefix": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "type": {
+            "const": "hidden"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "else": {
+        "required": [
+          "label"
+        ]
+      }
+    },
+    "oauthAccessFields": {
+      "type": "object",
+      "properties": {
+        "client_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "client_secret": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorize_url": {
+          "$ref": "#/$defs/templatedUrl"
+        },
+        "access_token_url": {
+          "$ref": "#/$defs/templatedUrl"
+        },
+        "refresh_token_url": {
+          "$ref": "#/$defs/templatedUrl",
+          "description": "Presence turns on token refresh for the connected accounts."
+        },
+        "redirect_uri": {
+          "$ref": "#/$defs/url"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scope_separator": {
+          "type": "string"
+        },
+        "response_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grant_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_string": {
+          "$ref": "#/$defs/stringMap",
+          "description": "Extra query parameters on the authorize URL."
+        },
+        "token_params": {
+          "$ref": "#/$defs/stringMap",
+          "description": "Extra parameters on the access token request."
+        },
+        "redirect_query_params": {
+          "description": "Query parameters of the redirect that are kept in the connected account (e.g. Zoho's `accounts-server`).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "http_verb": {
+          "description": "Method of the access token request. Defaults to `post`.",
+          "enum": [
+            "get",
+            "post"
+          ]
+        },
+        "custom_oauth": {
+          "type": "boolean"
+        },
+        "access_token_placement": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "enum": [
+            "header_bearer",
+            "header_basic",
+            "header",
+            "query_string"
+          ]
+        },
+        "access_token_on_query_string_replacement": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "client_id",
+        "authorize_url",
+        "access_token_url"
+      ],
+      "additionalProperties": false
+    },
+    "authorizeRouteFields": {
+      "type": "object",
+      "properties": {
+        "authorize_url": {
+          "$ref": "#/$defs/url"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "redirect_uri": {
+          "$ref": "#/$defs/url"
+        },
+        "callback_method": {
+          "description": "How the token comes back on the redirect (Trello uses `fragment`).",
+          "type": "string",
+          "minLength": 1
+        },
+        "expiration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "response_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "access_token_placement": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "type": "string"
+        },
+        "access_token_on_query_string_replacement": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "authorize_url",
+        "key",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "tutorialStep": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "content": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "img_url": {
+          "type": "object",
+          "properties": {
+            "pt_BR": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "tutorial": {
+      "deprecated": true,
+      "description": "Not read on deploy: the tutorial pluga-manage shows comes from the app's `content` column.",
+      "type": "object",
+      "properties": {
+        "link": {
+          "$ref": "#/$defs/looseI18nText"
+        },
+        "pre_tutorial": {
+          "type": "object"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tutorialStep"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "authentication": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/authType"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/authField"
+          }
+        },
+        "oauth_access_fields": {
+          "$ref": "#/$defs/oauthAccessFields"
+        },
+        "access_fields": {
+          "$ref": "#/$defs/authorizeRouteFields"
+        },
+        "headers": {
+          "$ref": "#/$defs/stringMap",
+          "description": "Headers sent on the access token and refresh token requests."
+        },
+        "ping": {
+          "description": "The app checks the credentials on connect. The deploy sets it to `true` when `lib/index.js` exports `ping`.",
+          "type": "boolean"
+        },
+        "refresh_token": {
+          "description": "The deploy sets it to `true` when `lib/index.js` exports `refresh_token`.",
+          "type": "boolean"
+        },
+        "hidden": {
+          "description": "The user never connects an account: Pluga creates one automatically with the `hidden` fields' defaults.",
+          "type": "boolean"
+        },
+        "connect_mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uses_ai_provider_integration": {
+          "description": "Steps of this app run with the account connected to an AI provider app.",
+          "type": "boolean"
+        },
+        "token_params": {
+          "$ref": "#/$defs/stringMap"
+        },
+        "tutorial": {
+          "$ref": "#/$defs/tutorial"
+        },
+        "webhook_tutorial": {
+          "$ref": "#/$defs/tutorial"
+        },
+        "basic_auth_format": {
+          "deprecated": true,
+          "description": "Not read: the integration code builds the request.",
+          "type": "string"
+        },
+        "status": {
+          "deprecated": true,
+          "description": "Not read.",
+          "type": "object"
+        },
+        "ping_request": {
+          "deprecated": true,
+          "description": "Not read: `ping` is a function of the integration.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "oauth_2"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "oauth_access_fields"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "oauth_access_fields"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "authorize_route"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "access_fields"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "access_fields"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "basic_auth",
+                  "pass_through_header",
+                  "pass_through_query_string"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "fields"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
